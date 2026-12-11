@@ -61,3 +61,46 @@ shopHooks.couponApplied = function (data) {
     coupon_valid: data.valid ? "oui" : "non"
   });
 };
+/* Début de commande */
+shopHooks.beginCheckout = function (data) {
+  dataLayer.push({ ecommerce: null });
+  dataLayer.push({
+    event: "begin_checkout",
+    ecommerce: {
+      currency: "EUR",
+      value: data.totals.subtotal - data.totals.discount,
+      coupon: data.totals.coupon || undefined,
+      items: data.lines.map(versItem)
+    }
+  });
+};
+
+/* Choix de la livraison */
+shopHooks.addShippingInfo = function (data) {
+  dataLayer.push({ ecommerce: null });
+  dataLayer.push({
+    event: "add_shipping_info",
+    ecommerce: {
+      currency: "EUR",
+      value: data.totals.subtotal - data.totals.discount,
+      coupon: data.totals.coupon || undefined,
+      shipping_tier: data.shippingTier,
+      items: data.lines.map(versItem)
+    }
+  });
+};
+
+/* Choix du paiement */
+shopHooks.addPaymentInfo = function (data) {
+  dataLayer.push({ ecommerce: null });
+  dataLayer.push({
+    event: "add_payment_info",
+    ecommerce: {
+      currency: "EUR",
+      value: data.totals.subtotal - data.totals.discount,
+      coupon: data.totals.coupon || undefined,
+      payment_type: data.paymentType,
+      items: data.lines.map(versItem)
+    }
+  });
+};
